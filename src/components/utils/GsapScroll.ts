@@ -105,7 +105,12 @@ export function setCharTimeline(
         )
         .to(".landing-container", { opacity: 0, duration: 0.4 }, 0)
         .to(".landing-container", { y: "40%", duration: 0.8 }, 0)
-        .fromTo(".about-me", { y: "-50%" }, { y: "0%" }, 0);
+        .fromTo(
+          ".about-me",
+          { opacity: 0, y: 50 },
+          { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" },
+          0.35
+        );
 
       if (neckBone) {
         tl2.to(neckBone.rotation, { x: 0.6, delay: 2, duration: 3 }, 0);

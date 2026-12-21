@@ -342,70 +342,77 @@
   .landing-intro {
     position: absolute;
     width: auto;
+    max-width: 31%;
     text-align: left;
     top: 50%;
-    left: 6%;
+    left: 4%;
     right: auto;
     transform: translateY(-50%);
   }
 
   .landing-intro h2 {
-    margin: 0;
-    font-size: 28px;
+    margin: 0 0 4px 0;
+    font-size: clamp(22px, 2vw, 34px);
   }
 
   .landing-intro h1 {
-    font-size: 46px;
-    line-height: 44px;
+    font-size: clamp(32px, 3.4vw, 60px);
+    line-height: 1.02;
     letter-spacing: 2px;
     font-weight: 700;
   }
 
   .landing-info {
     position: absolute;
-    width: auto;
+    width: min(32%, 500px);
+    max-width: 32%;
     bottom: auto;
-    top: 51%;
+    top: 50%;
     z-index: inherit;
     text-align: left;
     align-items: flex-start;
     transform: translateY(-50%);
-    right: 6%;
+    right: 3%;
     left: auto;
   }
 
   .landing-label {
-    font-size: 20px;
+    font-size: clamp(14px, 1.35vw, 22px);
     margin: 0 0 6px 0;
   }
 
   .landing-learner {
-    font-size: 64px;
-    letter-spacing: 4px;
+    font-size: clamp(34px, 3.5vw, 72px);
+    line-height: 0.98;
+    letter-spacing: clamp(1.5px, 0.24vw, 4px);
   }
 
   .landing-tagline {
-    font-size: 15px;
-    letter-spacing: 1px;
+    font-size: clamp(12.5px, 1.05vw, 16px);
+    line-height: 1.45;
+    letter-spacing: 0.6px;
   }
 }
 
 @media screen and (min-width: 1200px) {
   .landing-intro {
     top: 50%;
-    left: 8%;
+    left: 5%;
     right: auto;
+    max-width: 30%;
     transform: translateY(-50%);
   }
 
   .landing-info {
     bottom: auto;
-    top: 51%;
+    top: 50%;
     z-index: inherit;
     text-align: left;
     transform: translateY(-50%);
-    right: 8%;
+    right: 4%;
     left: auto;
+    width: min(31%, 520px);
+    max-width: 31%;
   }
 }
 
@@ -415,7 +422,7 @@
   }
 
   .landing-intro h1 {
-    font-size: 66px;
+    font-size: 64px;
     line-height: 62px;
   }
 
@@ -424,7 +431,7 @@
   }
 
   .landing-learner {
-    font-size: 82px;
+    font-size: 76px;
   }
 
   .landing-tagline {

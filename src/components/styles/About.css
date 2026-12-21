@@ -129,6 +129,7 @@
     height: var(--vh);
     padding: 0px;
     opacity: 1;
+    overflow: hidden;
   }
 
   .about-me {

@@ -98,8 +98,8 @@ const softSkillsList: SoftSkill[] = [
     name: "Teamwork",
     category: "LEAD",
     description: "Supporting team members and building collaborative environments.",
-    x: 68,
-    y: 68,
+    x: 65,
+    y: 66,
     connectedTo: ["leadership", "subham"],
   },
   {
@@ -152,8 +152,8 @@ const softSkillsList: SoftSkill[] = [
     name: "Discipline & Time",
     category: "GROW",
     description: "Managing time efficiently and maintaining consistent progress.",
-    x: 82,
-    y: 68,
+    x: 84,
+    y: 74,
     connectedTo: ["subham", "adaptability"],
   },
 ];
@@ -176,6 +176,7 @@ const SoftSkills = () => {
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || window.innerWidth <= 1024) return;
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const mouseX = ((e.clientX - rect.left) / rect.width) * 100;
@@ -205,7 +206,8 @@ const SoftSkills = () => {
     setNodePositions(newPos);
   };
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || window.innerWidth <= 1024) return;
     // Spring back to original positions
     const originalPos: { [key: string]: { x: number; y: number } } = {
       subham: { x: 50, y: 50 },
@@ -229,6 +231,7 @@ const SoftSkills = () => {
 
         <div
           className="constellation-area"
+          data-reveal
           ref={containerRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
@@ -282,29 +285,49 @@ const SoftSkills = () => {
           </div>
 
           {/* Skill Nodes */}
-          {softSkillsList.map((skill) => {
-            const pos = nodePositions[skill.id] || { x: skill.x, y: skill.y };
-            const isHovered = activeSkill?.id === skill.id;
-            const isConnected =
-              activeSkill && activeSkill.connectedTo.includes(skill.id);
+          <div className="constellation-nodes-layer">
+            {softSkillsList.map((skill) => {
+              const pos = nodePositions[skill.id] || { x: skill.x, y: skill.y };
+              const isHovered = activeSkill?.id === skill.id;
+              const isConnected =
+                activeSkill && activeSkill.connectedTo.includes(skill.id);
 
-            return (
-              <div
-                key={skill.id}
-                className={`constellation-node skill-node category-${skill.category.toLowerCase()} ${
-                  isHovered ? "hovered" : ""
-                } ${isConnected ? "connected" : ""}`}
-                style={{
-                  left: `${pos.x}%`,
-                  top: `${pos.y}%`,
-                }}
-                onPointerEnter={() => setActiveSkill(skill)}
-              >
-                <span className="node-text">{skill.name}</span>
-                <span className="node-dot"></span>
-              </div>
-            );
-          })}
+              return (
+                <div
+                  key={skill.id}
+                  className={`constellation-node skill-node category-${skill.category.toLowerCase()} ${
+                    isHovered ? "hovered" : ""
+                  } ${isConnected ? "connected" : ""}`}
+                  style={{
+                    left: `${pos.x}%`,
+                    top: `${pos.y}%`,
+                  }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setActiveSkill(skill);
+                  }}
+                  onClick={() =>
+                    setActiveSkill((prev) =>
+                      prev?.id === skill.id ? null : skill
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveSkill((prev) =>
+                        prev?.id === skill.id ? null : skill
+                      );
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isHovered}
+                >
+                  <span className="node-text">{skill.name}</span>
+                  <span className="node-dot"></span>
+                </div>
+              );
+            })}
+          </div>
 
           {/* Hover Skill Description Card */}
           {activeSkill && (

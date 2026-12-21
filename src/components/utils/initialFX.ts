@@ -1,8 +1,9 @@
 import gsap from "gsap";
-import { smoother } from "../Navbar";
+import { getSmoother } from "./scrollSmoother";
 
 export function initialFX() {
   document.body.style.overflowY = "auto";
+  const smoother = getSmoother();
   if (smoother) {
     try {
       smoother.paused(false);
@@ -17,7 +18,7 @@ export function initialFX() {
   }
 
   gsap.to("body", {
-    backgroundColor: "#0a0e17",
+    backgroundColor: "#071327",
     duration: 0.5,
   });
 

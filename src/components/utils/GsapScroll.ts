@@ -1,15 +1,24 @@
 import * as THREE from "three";
 import gsap from "gsap";
 
+let charTimelines: gsap.core.Timeline[] = [];
+let charIntensityInterval: ReturnType<typeof setInterval> | null = null;
+
 export function setCharTimeline(
   character: THREE.Object3D<THREE.Object3DEventMap> | null,
   camera: THREE.PerspectiveCamera
 ) {
+  charTimelines.forEach((tl) => {
+    tl.scrollTrigger?.kill();
+    tl.kill();
+  });
+  charTimelines = [];
+
   let intensity: number = 0;
-  if ((window as any)._charIntensityInterval) {
-    clearInterval((window as any)._charIntensityInterval);
+  if (charIntensityInterval) {
+    clearInterval(charIntensityInterval);
   }
-  (window as any)._charIntensityInterval = setInterval(() => {
+  charIntensityInterval = setInterval(() => {
     intensity = Math.random();
   }, 200);
 
@@ -43,36 +52,43 @@ export function setCharTimeline(
     },
   });
 
-  let screenLight: any, monitor: any;
-  character?.children.forEach((object: any) => {
+  charTimelines.push(tl1, tl2, tl3);
+
+  let screenLight: THREE.Mesh | null = null;
+  let monitor: THREE.Mesh | null = null;
+  for (const object of character?.children ?? []) {
     if (object.name === "Plane004") {
-      object.children.forEach((child: any) => {
-        if (child.material) {
-          child.material.transparent = true;
-          child.material.opacity = 0;
-          if (child.material.name === "Material.018") {
-            monitor = child;
-            child.material.color.set("#FFFFFF");
+      for (const child of object.children) {
+        const mesh = child as THREE.Mesh;
+        const mat = mesh.material as THREE.MeshStandardMaterial | undefined;
+        if (mat) {
+          mat.transparent = true;
+          mat.opacity = 0;
+          if (mat.name === "Material.018") {
+            monitor = mesh;
+            mat.color.set("#FFFFFF");
           }
         }
-      });
+      }
     }
     if (object.name === "screenlight") {
-      if (object.material) {
-        object.material.transparent = true;
-        object.material.opacity = 0;
-        object.material.emissive.set("#B0F5EA");
-        gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
+      const mesh = object as THREE.Mesh;
+      const mat = mesh.material as THREE.MeshStandardMaterial | undefined;
+      if (mat) {
+        mat.transparent = true;
+        mat.opacity = 0;
+        mat.emissive.set("#f3dfb8");
+        gsap.timeline({ repeat: -1, repeatRefresh: true }).to(mat, {
           emissiveIntensity: () => intensity * 8,
           duration: () => Math.random() * 0.6,
           delay: () => Math.random() * 0.1,
         });
       }
-      screenLight = object;
+      screenLight = mesh;
     }
-  });
+  }
 
-  let neckBone = character?.getObjectByName("spine005");
+  const neckBone = character?.getObjectByName("spine005");
 
   if (window.innerWidth > 1024) {
     if (character) {
@@ -111,7 +127,7 @@ export function setCharTimeline(
       tl2
         .to(
           camera.position,
-          { z: 75, y: 8.4, duration: 6, delay: 2, ease: "power3.inOut" },
+          { z: 84, y: 8.4, duration: 6, delay: 2, ease: "power3.inOut" },
           0
         )
         .to(".about-section", { y: "30%", duration: 6 }, 0)
@@ -119,20 +135,34 @@ export function setCharTimeline(
         .fromTo(
           ".character-model",
           { pointerEvents: "inherit", xPercent: -50, x: "-25%" },
-          { pointerEvents: "none", xPercent: -50, x: "-12%", delay: 2, duration: 5 },
+          {
+            pointerEvents: "none",
+            xPercent: -50,
+            x: "-15%",
+            delay: 2,
+            duration: 5,
+            immediateRender: false,
+          },
           0
         )
         .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0)
         .fromTo(
           ".what-box-in",
           { display: "none" },
-          { display: "flex", duration: 0.1, delay: 6 },
+          { display: "flex", duration: 0.1, delay: 6, immediateRender: false },
           0
         )
         .fromTo(
           ".character-rim",
           { opacity: 1, scaleX: 1.4 },
-          { opacity: 0, scale: 0, y: "-70%", duration: 5, delay: 2 },
+          {
+            opacity: 0,
+            scale: 0,
+            y: "-70%",
+            duration: 5,
+            delay: 2,
+            immediateRender: false,
+          },
           0.3
         );
 
@@ -140,7 +170,7 @@ export function setCharTimeline(
         .fromTo(
           ".character-model",
           { y: "0%" },
-          { y: "-100%", duration: 4, ease: "none", delay: 1 },
+          { y: "-100%", duration: 4, ease: "none", delay: 1, immediateRender: false },
           0
         )
         .fromTo(".whatIDO", { y: 0 }, { y: "15%", duration: 2 }, 0)
@@ -149,24 +179,18 @@ export function setCharTimeline(
   } else {
     if (character) {
       gsap.set(".character-model", { xPercent: -50, x: "0%" });
-      const tM2 = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".what-box-in",
-          start: "top 70%",
-          end: "bottom top",
-        },
-      });
-      tM2.to(".what-box-in", { display: "flex", duration: 0.1, delay: 0 }, 0);
     }
   }
 }
 
 export function setAllTimeline() {
+  if (window.innerWidth <= 1024) return;
+
   const careerTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: ".career-section",
-      start: "top 30%",
-      end: "100% center",
+      start: "top 75%",
+      end: "center 50%",
       scrub: true,
       invalidateOnRefresh: true,
     },
@@ -181,13 +205,13 @@ export function setAllTimeline() {
     )
     .fromTo(
       ".career-timeline",
-      { opacity: 0 },
+      { opacity: 0.4 },
       { opacity: 1, duration: 0.1 },
       0
     )
     .fromTo(
       ".career-info-box",
-      { opacity: 0 },
+      { opacity: 0.35 },
       { opacity: 1, stagger: 0.1, duration: 0.5 },
       0
     )

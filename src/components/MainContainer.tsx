@@ -26,8 +26,38 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     };
     resizeHandler();
     window.addEventListener("resize", resizeHandler);
+
+    const revealEls = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-reveal]")
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "60px 0px", threshold: 0.04 }
+    );
+
+    revealEls.forEach((el) => observer.observe(el));
+
+    // Reveal elements already above/near viewport or if observer lags
+    const safetyTimer = setTimeout(() => {
+      revealEls.forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 1.15) {
+          el.classList.add("is-revealed");
+          observer.unobserve(el);
+        }
+      });
+    }, 800);
+
     return () => {
       window.removeEventListener("resize", resizeHandler);
+      observer.disconnect();
+      clearTimeout(safetyTimer);
     };
   }, []);
 
@@ -46,11 +76,9 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <Career />
             <Work />
             <Achievements />
-            {isDesktopView && (
-              <WebGLErrorBoundary>
-                <TechStack />
-              </WebGLErrorBoundary>
-            )}
+            <WebGLErrorBoundary>
+              <TechStack isDesktopView={isDesktopView} />
+            </WebGLErrorBoundary>
             <SoftSkills />
             <Contact />
           </div>

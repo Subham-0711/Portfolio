@@ -12,9 +12,22 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
-  if (window.innerWidth < 900) return;
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
   const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
+
+  if (window.innerWidth < 900) {
+    [...paras, ...titles].forEach((el) => {
+      if (el.anim) {
+        el.anim.progress(1).kill();
+        el.anim = undefined;
+      }
+      if (el.split) {
+        el.split.revert();
+        el.split = undefined;
+      }
+    });
+    return;
+  }
 
   const TriggerStart = window.innerWidth <= 1024 ? "top 60%" : "20% 60%";
   const ToggleAction = "play pause resume reverse";

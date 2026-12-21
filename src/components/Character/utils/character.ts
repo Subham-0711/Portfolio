@@ -29,8 +29,8 @@ const setCharacter = (
               URL.revokeObjectURL(blobUrl);
               const character = gltf.scene;
               await renderer.compileAsync(character, camera, scene);
-              character.traverse((child: any) => {
-                if (child.isMesh) {
+              character.traverse((child: THREE.Object3D) => {
+                if ((child as THREE.Mesh).isMesh) {
                   const mesh = child as THREE.Mesh;
 
                   // Change clothing colors to match site theme
@@ -46,8 +46,9 @@ const setCharacter = (
                     }
                   }
 
-                  child.castShadow = true;
-                  child.receiveShadow = true;
+                  const isDesktop = window.innerWidth > 1024;
+                  child.castShadow = isDesktop;
+                  child.receiveShadow = isDesktop;
                   mesh.frustumCulled = true;
                 }
               });

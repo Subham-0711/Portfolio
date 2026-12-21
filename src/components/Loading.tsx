@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./styles/Loading.css";
-import { useLoading } from "../context/LoadingProvider";
+import { useLoading } from "../context/LoadingContext";
 
 import Marquee from "react-fast-marquee";
 
@@ -12,32 +12,39 @@ const Loading = ({ percent }: { percent: number }) => {
 
   useEffect(() => {
     if (percent >= 100) {
+      let t2: ReturnType<typeof setTimeout> | undefined;
       const t1 = setTimeout(() => {
         setLoaded(true);
-        const t2 = setTimeout(() => {
+        t2 = setTimeout(() => {
           setIsLoaded(true);
-        }, 800);
-        return () => clearTimeout(t2);
-      }, 400);
-      return () => clearTimeout(t1);
+        }, 300);
+      }, 100);
+      return () => {
+        clearTimeout(t1);
+        if (t2) clearTimeout(t2);
+      };
     }
   }, [percent]);
 
   useEffect(() => {
     if (isLoaded) {
       setClicked(true);
+      let t: ReturnType<typeof setTimeout> | undefined;
       import("./utils/initialFX")
         .then((module) => {
-          setTimeout(() => {
+          t = setTimeout(() => {
             if (module.initialFX) {
               module.initialFX();
             }
             setIsLoading(false);
-          }, 600);
+          }, 250);
         })
         .catch(() => {
           setIsLoading(false);
         });
+      return () => {
+        if (t) clearTimeout(t);
+      };
     }
   }, [isLoaded, setIsLoading]);
 
@@ -70,8 +77,8 @@ const Loading = ({ percent }: { percent: number }) => {
       <div className="loading-screen">
         <div className="loading-marquee">
           <Marquee>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
+            <span> Full-Stack Developer</span> <span>AI Builder</span>
+            <span> Tech Enthusiast</span> <span>Full-Stack Developer</span>
           </Marquee>
         </div>
         <div
@@ -99,47 +106,3 @@ const Loading = ({ percent }: { percent: number }) => {
 };
 
 export default Loading;
-
-export const setProgress = (setLoading: (value: number) => void) => {
-  let percent: number = 0;
-
-  let interval = setInterval(() => {
-    if (percent <= 50) {
-      let rand = Math.round(Math.random() * 5);
-      percent = percent + rand;
-      setLoading(percent);
-    } else {
-      clearInterval(interval);
-      interval = setInterval(() => {
-        percent = percent + Math.round(Math.random() * 2);
-        if (percent > 100) percent = 100;
-        setLoading(percent);
-        if (percent >= 100) {
-          clearInterval(interval);
-        }
-      }, 100);
-    }
-  }, 100);
-
-  function clear() {
-    clearInterval(interval);
-    setLoading(100);
-  }
-
-  function loaded() {
-    return new Promise<number>((resolve) => {
-      clearInterval(interval);
-      interval = setInterval(() => {
-        if (percent < 100) {
-          percent += 2;
-          if (percent > 100) percent = 100;
-          setLoading(percent);
-        } else {
-          resolve(percent);
-          clearInterval(interval);
-        }
-      }, 10);
-    });
-  }
-  return { loaded, percent, clear };
-};

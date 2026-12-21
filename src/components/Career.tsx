@@ -1,11 +1,99 @@
+import { ReactNode } from "react";
 import "./styles/Career.css";
+
+interface ExperienceItem {
+  id: string;
+  role: string;
+  organization: string;
+  period: string;
+  previousRole?: string;
+  description: string;
+  icon: ReactNode;
+  variant?: "aws" | "d4" | "pentaomnia" | "lpu" | "default";
+}
+
+const experienceList: ExperienceItem[] = [
+  {
+    id: "aws-sbg-lpu",
+    role: "Member",
+    organization: "AWS Student Builder Group, Lovely Professional University (LPU)",
+    period: "PRESENT",
+    description:
+      "Member of the AWS Student Builder Group at Lovely Professional University, exploring cloud computing, AWS technologies, developer tools, and collaborative learning opportunities while engaging with the developer community.",
+    icon: (
+      <img
+        src="/images/aws-sbg-logo.png"
+        alt="AWS Student Builder Group, LPU"
+        className="career-org-logo"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
+    variant: "aws",
+  },
+  {
+    id: "d4-community",
+    role: "Core Team Member",
+    organization: "D4 Community",
+    period: "NOV 2025–PRESENT",
+    previousRole: "Previously Co-Lead (Nov – Oct)",
+    description:
+      "Currently serving as a Core Team Member at D4 Community, contributing to community initiatives, technical activities, collaboration, and student engagement.",
+    icon: (
+      <img
+        src="/images/d4-logo.png"
+        alt="D4 Community"
+        className="career-org-logo"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
+    variant: "d4",
+  },
+  {
+    id: "pentaomnia-club",
+    role: "Core Volunteer",
+    organization: "Pentaomnia Club",
+    period: "PRESENT",
+    description:
+      "Driving event execution, cross-team coordination, and technical outreach with Pentaomnia Club to deliver engaging campus programs.",
+    icon: (
+      <img
+        src="/images/pentaomnia-logo.png"
+        alt="Pentaomnia Club"
+        className="career-org-logo"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
+    variant: "pentaomnia",
+  },
+  {
+    id: "lpu-btech",
+    role: "B.Tech Engineering",
+    organization: "Lovely Professional University",
+    period: "CURRENT",
+    description:
+      "Building deep computer science fundamentals across data structures, algorithms, software architecture, and applied artificial intelligence.",
+    icon: (
+      <img
+        src="/images/lpu-logo.png"
+        alt="Lovely Professional University"
+        className="career-org-logo career-org-logo-circle"
+        loading="lazy"
+        decoding="async"
+      />
+    ),
+    variant: "lpu",
+  },
+];
 
 const Career = () => {
   return (
     <div className="career-section section-container" id="experience">
       <div className="career-container">
         <h2>
-          MY JOURNEY <span>&</span>
+          MY JOURNEY <span>&amp;</span>
           <br /> EXPERIENCE
         </h2>
         <div className="career-info">
@@ -13,64 +101,31 @@ const Career = () => {
             <div className="career-dot"></div>
           </div>
 
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Co-Lead</h4>
-                <h5>D4 COMMUNITY</h5>
+          {experienceList.map((item) => (
+            <div
+              key={item.id}
+              className={`career-info-box career-variant-${item.variant || "default"}`}
+            >
+              <div className="career-info-in">
+                <div className="career-role-header">
+                  <span className="career-org-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <div className="career-role">
+                    <h4>{item.role}</h4>
+                    <h5>{item.organization}</h5>
+                    {item.previousRole && (
+                      <p className="career-prev-role">{item.previousRole}</p>
+                    )}
+                  </div>
+                </div>
+                <span className="career-period-badge">{item.period}</span>
               </div>
-              <h3>NOV 2025–PRESENT</h3>
-            </div>
-            <p>
-              Contributing as a Co-Lead of the D4 Community, helping coordinate
-              community activities, collaborate with members, support initiatives,
-              and contribute to a collaborative learning environment.
-            </p>
-          </div>
-
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Volunteer</h4>
-                <h5>PENTOMNIA CLUB</h5>
+              <div className="career-desc-card">
+                <p>{item.description}</p>
               </div>
-              <h3>PRESENT</h3>
             </div>
-            <p>
-              Volunteering with Pentomnia Club, contributing to club activities,
-              teamwork, coordination, and community initiatives.
-            </p>
-          </div>
-
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Engineering Student</h4>
-                <h5>LOVELY PROFESSIONAL UNIVERSITY</h5>
-              </div>
-              <h3>CURRENT</h3>
-            </div>
-            <p>
-              Pursuing engineering while building a strong foundation in
-              programming, software development, problem solving, emerging
-              technologies, and practical learning.
-            </p>
-          </div>
-
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Learning &amp; Building</h4>
-                <h5>PERSONAL DEVELOPMENT</h5>
-              </div>
-              <h3>PRESENT</h3>
-            </div>
-            <p>
-              Continuously learning new technologies, experimenting with ideas,
-              improving technical skills, and preparing to build meaningful
-              real-world projects.
-            </p>
-          </div>
+          ))}
         </div>
       </div>
     </div>

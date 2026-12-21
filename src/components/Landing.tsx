@@ -15,10 +15,14 @@ const Landing = ({ children }: PropsWithChildren) => {
             </h1>
           </div>
           <div className="landing-info">
-            <h3 className="landing-label">Student &</h3>
-            <h1 className="landing-learner">LEARNER</h1>
+            <h3 className="landing-label">Developer &amp; AI</h3>
+            <h1 className="landing-learner">
+              TECH
+              <br />
+              ENTHUSIAST
+            </h1>
             <p className="landing-tagline">
-              Developer • Problem Solver • Builder
+              Full-Stack Builder • AI Enthusiast • D4 Core &amp; AWS SBG LPU
             </p>
           </div>
         </div>

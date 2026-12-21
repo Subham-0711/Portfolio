@@ -4,34 +4,34 @@
   position: relative;
   z-index: 2;
   background-color: var(--backgroundColor);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(231, 207, 160, 0.14);
 }
 
 .contact-container {
-  width: var(--cWidth);
-  max-width: 1280px;
+  width: 100%;
+  max-width: 1240px;
   margin: auto;
 }
 
 .contact-heading {
-  font-size: 48px;
+  font-size: 54px;
   font-weight: 700;
   text-transform: uppercase;
   margin: 0 0 8px 0;
   letter-spacing: 2px;
-  font-family: "Geist", sans-serif;
-  color: #f8fafc;
+  font-family: var(--fontDisplay);
+  color: var(--textPrimary);
 }
 
 .contact-subtext {
   font-size: 15px;
-  color: #94a3b8;
+  color: var(--textSecondary);
   font-style: italic;
   margin: 0 0 50px 0;
   max-width: 650px;
 }
 
-/* 3-Column Flex Layout */
+/* 3-Column Grid Layout */
 .contact-flex {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -40,8 +40,8 @@
 }
 
 .contact-box {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--cardSurface);
+  border: 1px solid rgba(231, 207, 160, 0.16);
   border-radius: 14px;
   padding: 28px;
   backdrop-filter: blur(10px);
@@ -51,7 +51,7 @@
 }
 
 .contact-box:hover {
-  border-color: rgba(34, 211, 238, 0.3);
+  border-color: rgba(231, 207, 160, 0.42);
   transform: translateY(-2px);
 }
 
@@ -62,18 +62,18 @@
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #22d3ee 0%, #a855f7 100%);
-  opacity: 0.7;
+  background: linear-gradient(90deg, #f3dfb8 0%, #c6a972 100%);
+  opacity: 0.78;
 }
 
 .contact-box-title {
   font-size: 11px;
   letter-spacing: 2.5px;
   font-weight: 700;
-  color: #22d3ee;
+  color: var(--accentColor);
   text-transform: uppercase;
   margin: 0 0 20px 0;
-  font-family: "Geist", sans-serif;
+  font-family: var(--fontSans);
 }
 
 /* Left: Direct Contact Items */
@@ -89,7 +89,7 @@
 }
 
 .contact-icon {
-  color: #22d3ee;
+  color: var(--accentColor);
   font-size: 18px;
   margin-top: 2px;
   flex-shrink: 0;
@@ -103,7 +103,7 @@
 
 .contact-item-label {
   font-size: 11px;
-  color: #64748b;
+  color: var(--textMuted);
   text-transform: uppercase;
   letter-spacing: 1px;
   font-weight: 600;
@@ -111,21 +111,29 @@
 
 .contact-link {
   font-size: 14px;
-  color: #e2e8f0;
+  color: var(--textPrimary);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s ease;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .contact-link:hover {
-  color: #22d3ee;
+  color: var(--accentBright);
 }
 
 .contact-divider {
-  color: #475569;
-  margin: 0 6px;
+  color: var(--textMuted);
+  margin: 0 2px;
   font-size: 13px;
+}
+
+.contact-phone-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
 /* Center: Social Links */
@@ -139,11 +147,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(231, 207, 160, 0.05);
+  border: 1px solid rgba(231, 207, 160, 0.16);
   border-radius: 8px;
-  color: #f1f5f9;
+  color: var(--textPrimary);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -151,9 +161,9 @@
 }
 
 .contact-social-btn:hover {
-  background: rgba(34, 211, 238, 0.1);
-  border-color: rgba(34, 211, 238, 0.4);
-  color: #22d3ee;
+  background: rgba(231, 207, 160, 0.14);
+  border-color: rgba(231, 207, 160, 0.45);
+  color: var(--accentBright);
   transform: translateX(4px);
 }
 
@@ -165,33 +175,35 @@
 
 .social-icon {
   font-size: 16px;
-  color: #22d3ee;
+  color: var(--accentColor);
 }
 
 .social-arrow {
   font-size: 16px;
-  color: #64748b;
+  color: var(--textMuted);
   transition: transform 0.3s ease, color 0.3s ease;
 }
 
 .contact-social-btn:hover .social-arrow {
-  color: #22d3ee;
+  color: var(--accentBright);
   transform: translate(2px, -2px);
 }
 
 /* Right: About Me Box */
 .contact-brand-name {
-  font-size: 18px;
-  font-weight: 800;
-  color: #f8fafc;
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff5dc 0%, #e8cd97 65%, #b89456 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   margin: 0 0 6px 0;
-  letter-spacing: 0.5px;
-  font-family: "Geist", sans-serif;
+  letter-spacing: 0.6px;
+  font-family: var(--fontDisplay);
 }
 
 .contact-tagline {
   font-size: 12px;
-  color: #22d3ee;
+  color: var(--accentColor);
   font-weight: 600;
   margin: 0 0 6px 0;
   letter-spacing: 0.5px;
@@ -199,36 +211,62 @@
 
 .contact-lpu {
   font-size: 13px;
-  color: #cbd5e1;
+  color: var(--textSecondary);
   margin: 0 0 14px 0;
 }
 
 .contact-quote {
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--textSecondary);
   font-style: italic;
   margin: 0 0 20px 0;
   padding-left: 10px;
-  border-left: 2px solid #a855f7;
+  border-left: 2px solid var(--accentMuted);
 }
 
 .contact-copyright {
   font-size: 12px;
-  color: #64748b;
+  color: var(--textMuted);
   font-weight: 500;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--fontSans);
 }
 
 /* Responsive Styles */
 @media only screen and (max-width: 1024px) {
+  .contact-section {
+    padding: 64px 0 88px;
+  }
+  .contact-container {
+    width: 100%;
+  }
   .contact-flex {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .contact-right {
+    grid-column: 1 / -1;
   }
   .contact-heading {
-    font-size: 38px;
+    font-size: clamp(32px, 8.5vw, 46px);
+  }
+  .contact-subtext {
+    margin-bottom: 32px;
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .contact-flex {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .contact-right {
+    grid-column: auto;
+  }
+  .contact-box {
+    padding: 20px;
   }
 }

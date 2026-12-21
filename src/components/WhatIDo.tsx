@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./styles/WhatIDo.css";
 
 interface ItemData {
@@ -85,17 +85,43 @@ const itemsData: ItemData[] = [
 
 const WhatIDo = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const hoverOpenedRef = useRef<number | null>(null);
 
-  const handlePointerEnter = (index: number) => {
-    setActiveIndex(index);
+  const handlePointerEnter = (
+    index: number,
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (e.pointerType === "mouse" && activeIndex !== index) {
+      hoverOpenedRef.current = index;
+      setActiveIndex(index);
+    }
   };
 
-  const handlePointerLeaveSection = () => {
-    setActiveIndex(null);
+  const handlePointerLeaveSection = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") {
+      hoverOpenedRef.current = null;
+      setActiveIndex(null);
+    }
   };
 
   const handleClickItem = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
+    if (hoverOpenedRef.current === index) {
+      hoverOpenedRef.current = null;
+      setActiveIndex(index);
+      return;
+    }
+    hoverOpenedRef.current = null;
+    setActiveIndex((prev) => (prev === index ? null : index));
+  };
+
+  const handleKeyDownItem = (
+    index: number,
+    e: React.KeyboardEvent<HTMLDivElement>
+  ) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleClickItem(index);
+    }
   };
 
   return (
@@ -143,8 +169,12 @@ const WhatIDo = () => {
               <div
                 key={item.num}
                 className={`what-content-item ${isActive ? "active" : ""}`}
-                onPointerEnter={() => handlePointerEnter(index)}
+                onPointerEnter={(e) => handlePointerEnter(index, e)}
                 onClick={() => handleClickItem(index)}
+                onKeyDown={(e) => handleKeyDownItem(index, e)}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isActive}
               >
                 <div className="what-border1">
                   <svg width="100%" height="100%">

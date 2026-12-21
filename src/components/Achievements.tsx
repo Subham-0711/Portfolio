@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./styles/Achievements.css";
 import { MdArrowOutward, MdClose } from "react-icons/md";
 
-export interface AchievementItem {
+interface AchievementItem {
   id: string;
   title: string;
   type: string;
@@ -16,7 +16,7 @@ export interface AchievementItem {
 }
 
 // Central achievements data structure (Populated with REAL certificate images)
-export const achievementsData: AchievementItem[] = [
+const achievementsData: AchievementItem[] = [
   {
     id: "dsa-board-infinity",
     title: "Data Structures & Algorithms Course",
@@ -70,7 +70,6 @@ const categories = [
   "HACKATHONS",
   "COMPETITIONS",
   "ACADEMIC",
-  "COMMUNITY",
   "OTHER",
 ];
 
@@ -78,6 +77,17 @@ const Achievements = () => {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [selectedAchievement, setSelectedAchievement] =
     useState<AchievementItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedAchievement) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedAchievement(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedAchievement]);
 
   const filteredAchievements = achievementsData.filter((item) => {
     if (activeCategory === "ALL") return true;
@@ -92,7 +102,7 @@ const Achievements = () => {
         </h2>
 
         {/* Filter Bar */}
-        <div className="achievements-filters">
+        <div className="achievements-filters" data-reveal>
           {categories.map((category) => (
             <button
               key={category}
@@ -170,6 +180,8 @@ const Achievements = () => {
                     src={selectedAchievement.image}
                     alt={selectedAchievement.title}
                     className="certificate-img"
+                    loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div className="certificate-fallback-card">

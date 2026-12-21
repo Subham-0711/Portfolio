@@ -16,7 +16,7 @@ const Contact = () => {
 
         <div className="contact-flex">
           {/* LEFT: DIRECT CONTACT */}
-          <div className="contact-box contact-left">
+          <div className="contact-box contact-left" data-reveal>
             <h4 className="contact-box-title">DIRECT CONTACT</h4>
             
             <div className="contact-item">
@@ -51,19 +51,25 @@ const Contact = () => {
               <span className="contact-icon"><MdPhone /></span>
               <div className="contact-item-info">
                 <span className="contact-item-label">Phone</span>
-                <a href="tel:+918302244874" className="contact-link" data-cursor="disable">
-                  +91-8302244874
-                </a>
-                <span className="contact-divider">/</span>
-                <a href="tel:+919692282094" className="contact-link" data-cursor="disable">
-                  +91-9692282094
-                </a>
+                <div className="contact-phone-group">
+                  <a href="tel:+918302244874" className="contact-link" data-cursor="disable">
+                    +91-8302244874
+                  </a>
+                  <span className="contact-divider">/</span>
+                  <a href="tel:+919692282094" className="contact-link" data-cursor="disable">
+                    +91-9692282094
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
           {/* CENTER: SOCIAL LINKS */}
-          <div className="contact-box contact-center">
+          <div
+            className="contact-box contact-center"
+            data-reveal
+            style={{ transitionDelay: "90ms" }}
+          >
             <h4 className="contact-box-title">SOCIAL LINKS</h4>
             <div className="contact-social-list">
               <a
@@ -108,17 +114,23 @@ const Contact = () => {
           </div>
 
           {/* RIGHT: ABOUT ME */}
-          <div className="contact-box contact-right">
-            <h4 className="contact-box-title">ABOUT ME</h4>
+          <div
+            className="contact-box contact-right"
+            data-reveal
+            style={{ transitionDelay: "180ms" }}
+          >
+            <h4 className="contact-box-title">LEADERSHIP &amp; FOCUS</h4>
             <h2 className="contact-brand-name">
               K. SUBHAM KUMAR PATRA
             </h2>
             <p className="contact-tagline">
-              Student • Learner • Developer • Problem Solver
+              Full-Stack Developer • AI &amp; Tech Enthusiast
             </p>
-            <p className="contact-lpu">Lovely Professional University (LPU)</p>
+            <p className="contact-lpu">
+              Core Team Member, D4 Community • Member, AWS Student Builder Group (LPU)
+            </p>
             <p className="contact-quote">
-              "Learning today. Building for tomorrow."
+              "Engineering intelligent software. Leading with vision."
             </p>
             <h5 className="contact-copyright">
               <MdCopyright /> {currentYear} K. SUBHAM KUMAR PATRA

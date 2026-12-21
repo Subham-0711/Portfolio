@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import setCharacter from "./utils/character";
 import setLighting from "./utils/lighting";
-import { useLoading } from "../../context/LoadingProvider";
+import { useLoading } from "../../context/LoadingContext";
 import handleResize from "./utils/resizeUtils";
 import {
   handleMouseMove,
@@ -11,12 +11,12 @@ import {
   handleTouchMove,
 } from "./utils/mouseUtils";
 import setAnimations from "./utils/animationUtils";
-import { setProgress } from "../Loading";
+import { setProgress } from "../utils/loadingProgress";
 
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
   const hoverDivRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef(new THREE.Scene());
+  const sceneRef = useRef<THREE.Scene | null>(null);
   const { setLoading } = useLoading();
 
   const [, setChar] = useState<THREE.Object3D | null>(null);
@@ -26,17 +26,23 @@ const Scene = () => {
     let isMounted = true;
 
     if (canvasDiv.current) {
-      let rect = canvasDiv.current.getBoundingClientRect();
-      let container = { width: rect.width || window.innerWidth, height: rect.height || window.innerHeight };
+      const containerEl = canvasDiv.current;
+      const isMobile = window.innerWidth <= 1024;
+      const rect = containerEl.getBoundingClientRect();
+      const container = {
+        width: rect.width || window.innerWidth,
+        height: rect.height || window.innerHeight,
+      };
       const aspect = container.width / container.height;
-      const scene = sceneRef.current;
+      const scene = sceneRef.current ?? new THREE.Scene();
+      sceneRef.current = scene;
 
       let renderer: THREE.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({
           alpha: true,
-          antialias: true,
-          powerPreference: "high-performance",
+          antialias: !isMobile,
+          powerPreference: isMobile ? "default" : "high-performance",
         });
       } catch (err) {
         console.warn("THREE.WebGLRenderer context creation failed:", err);
@@ -46,26 +52,28 @@ const Scene = () => {
       }
 
       renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2)
+      );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
-      canvasDiv.current.appendChild(renderer.domElement);
+      containerEl.appendChild(renderer.domElement);
 
       const camera = new THREE.PerspectiveCamera(14.5, aspect, 0.1, 1000);
-      camera.position.z = 10;
       camera.position.set(0, 13.1, 24.7);
       camera.zoom = 1.0;
       camera.updateProjectionMatrix();
 
       let headBone: THREE.Object3D | null = null;
-      let screenLight: any | null = null;
+      let screenLight: THREE.Object3D | null = null;
       let mixer: THREE.AnimationMixer;
       let loadedCharacter: THREE.Object3D | null = null;
+      let resizeListener: (() => void) | null = null;
 
       const clock = new THREE.Clock();
 
       const light = setLighting(scene);
-      let progress = setProgress((value) => setLoading(value));
+      const progress = setProgress((value) => setLoading(value));
       const { loadCharacter } = setCharacter(renderer, scene, camera);
 
       loadCharacter()
@@ -73,28 +81,27 @@ const Scene = () => {
           if (!isMounted) return;
           if (gltf) {
             const animations = setAnimations(gltf);
-            hoverDivRef.current && animations.hover(gltf, hoverDivRef.current);
+            if (hoverDivRef.current) {
+              animations.hover(gltf, hoverDivRef.current);
+            }
             mixer = animations.mixer;
-            let character = gltf.scene;
+            const character = gltf.scene;
             loadedCharacter = character;
             setChar(character);
             scene.add(character);
             headBone = character.getObjectByName("spine006") || null;
             screenLight = character.getObjectByName("screenlight") || null;
             progress.loaded().then(() => {
-              setTimeout(() => {
-                if (!isMounted) return;
-                light.turnOnLights();
-                animations.startIntro();
-              }, 2500);
+              if (!isMounted) return;
+              light.turnOnLights();
+              animations.startIntro();
             });
-            const onResize = () => {
+            resizeListener = () => {
               if (loadedCharacter) {
                 handleResize(renderer, camera, canvasDiv, loadedCharacter);
               }
             };
-            window.addEventListener("resize", onResize);
-            (window as any)._sceneResizeListener = onResize;
+            window.addEventListener("resize", resizeListener);
           }
         })
         .catch((err) => {
@@ -110,7 +117,7 @@ const Scene = () => {
         handleMouseMove(event, (x, y) => (mouse = { x, y }));
       };
 
-      let debounceTimer: number | undefined;
+      let debounceTimer: ReturnType<typeof setTimeout> | undefined;
       let activeTouchMoveTarget: HTMLElement | null = null;
       const onTouchMoveHandler = (e: TouchEvent) => {
         handleTouchMove(e, (x, y) => (mouse = { x, y }));
@@ -138,9 +145,14 @@ const Scene = () => {
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
 
-      let reqId: number;
+      let reqId: number | null = null;
+      let isVisible = true;
+
       const animate = () => {
-        if (!isMounted) return;
+        if (!isMounted || !isVisible) {
+          reqId = null;
+          return;
+        }
         reqId = requestAnimationFrame(animate);
         if (headBone) {
           handleHeadRotation(
@@ -161,25 +173,50 @@ const Scene = () => {
           renderer.render(scene, camera);
         }
       };
+
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const nowVisible = entry ? entry.isIntersecting : true;
+          isVisible = nowVisible;
+          if (nowVisible && reqId === null && isMounted) {
+            clock.getDelta();
+            animate();
+          } else if (!nowVisible && reqId !== null) {
+            cancelAnimationFrame(reqId);
+            reqId = null;
+          }
+        },
+        { rootMargin: "150px 0px" }
+      );
+      visibilityObserver.observe(containerEl);
       animate();
 
       return () => {
         isMounted = false;
-        if (reqId) cancelAnimationFrame(reqId);
+        visibilityObserver.disconnect();
+        if (reqId !== null) cancelAnimationFrame(reqId);
         if (debounceTimer) clearTimeout(debounceTimer);
         scene.clear();
         if (renderer) {
           renderer.dispose();
         }
-        if ((window as any)._sceneResizeListener) {
-          window.removeEventListener("resize", (window as any)._sceneResizeListener);
+        if (resizeListener) {
+          window.removeEventListener("resize", resizeListener);
         }
-        if (canvasDiv.current && renderer && renderer.domElement && renderer.domElement.parentNode === canvasDiv.current) {
-          canvasDiv.current.removeChild(renderer.domElement);
+        if (
+          renderer &&
+          renderer.domElement &&
+          renderer.domElement.parentNode === containerEl
+        ) {
+          containerEl.removeChild(renderer.domElement);
         }
         document.removeEventListener("mousemove", onMouseMove);
         if (activeTouchMoveTarget) {
-          activeTouchMoveTarget.removeEventListener("touchmove", onTouchMoveHandler);
+          activeTouchMoveTarget.removeEventListener(
+            "touchmove",
+            onTouchMoveHandler
+          );
         }
         if (landingDiv) {
           landingDiv.removeEventListener("touchstart", onTouchStart);
@@ -187,7 +224,7 @@ const Scene = () => {
         }
       };
     }
-  }, []);
+  }, [setLoading]);
 
   if (hasWebGLError) {
     return (
@@ -200,14 +237,12 @@ const Scene = () => {
   }
 
   return (
-    <>
-      <div className="character-container">
-        <div className="character-model" ref={canvasDiv}>
-          <div className="character-rim"></div>
-          <div className="character-hover" ref={hoverDivRef}></div>
-        </div>
+    <div className="character-container">
+      <div className="character-model" ref={canvasDiv}>
+        <div className="character-rim"></div>
+        <div className="character-hover" ref={hoverDivRef}></div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,5 +1,8 @@
 .section-container {
   width: 1300px;
+  max-width: var(--cWidth);
+  margin-left: auto;
+  margin-right: auto;
 }
 .title,
 .para {

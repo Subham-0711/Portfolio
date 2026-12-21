@@ -6,6 +6,7 @@ import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   useEffect(() => {
+    if (window.innerWidth < 900) return;
     const social = document.getElementById("social") as HTMLElement;
     if (!social) return;
 

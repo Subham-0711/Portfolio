@@ -3,67 +3,115 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoverLinks from "./HoverLinks";
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { MdMenu, MdClose } from "react-icons/md";
+import { FaGithub, FaLinkedinIn, FaInstagram } from "react-icons/fa6";
+import { TbNotes } from "react-icons/tb";
+import { getSmoother, setSmoother } from "./utils/scrollSmoother";
 import "./styles/Navbar.css";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
-export let smoother: ScrollSmoother;
+
+const navItems = [
+  { href: "#about", label: "ABOUT" },
+  { href: "#whatido", label: "WHAT I DO" },
+  { href: "#experience", label: "EXPERIENCE" },
+  { href: "#work", label: "WORK" },
+  { href: "#achievements", label: "ACHIEVEMENTS" },
+  { href: "#techstack", label: "TECH STACK" },
+  { href: "#softskills", label: "SOFT SKILLS" },
+  { href: "#contact", label: "CONTACT" },
+];
 
 const Navbar = () => {
   const [isPhotoActive, setIsPhotoActive] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    const wrapper = document.getElementById("smooth-wrapper");
-    const content = document.getElementById("smooth-content");
-    if (wrapper && content) {
-      const existing = ScrollSmoother.get();
-      if (existing) {
-        smoother = existing;
+    const syncScrollSmoother = () => {
+      const wrapper = document.getElementById("smooth-wrapper");
+      const content = document.getElementById("smooth-content");
+      if (!wrapper || !content) return;
+
+      if (window.innerWidth > 1024) {
+        const existing = ScrollSmoother.get();
+        let activeSmoother: ScrollSmoother;
+        if (existing) {
+          activeSmoother = existing;
+        } else {
+          activeSmoother = ScrollSmoother.create({
+            wrapper: "#smooth-wrapper",
+            content: "#smooth-content",
+            smooth: 1.7,
+            speed: 1.7,
+            effects: true,
+            autoResize: true,
+            ignoreMobileResize: true,
+          });
+        }
+        setSmoother(activeSmoother);
+        activeSmoother.paused(false);
+        setIsMenuOpen(false);
       } else {
-        smoother = ScrollSmoother.create({
-          wrapper: "#smooth-wrapper",
-          content: "#smooth-content",
-          smooth: 1.7,
-          speed: 1.7,
-          effects: true,
-          autoResize: true,
-          ignoreMobileResize: true,
-        });
+        const existing = ScrollSmoother.get();
+        if (existing) {
+          existing.kill();
+        }
+        setSmoother(undefined);
       }
-      if (smoother) {
-        smoother.scrollTop(0);
-        smoother.paused(false);
+      ScrollTrigger.refresh();
+    };
+
+    syncScrollSmoother();
+
+    const handleResize = () => {
+      syncScrollSmoother();
+      if (getSmoother()) {
+        ScrollSmoother.refresh(true);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    section: string
+  ) => {
+    e.preventDefault();
+    setIsMenuOpen(false);
+
+    const smoother = getSmoother();
+    if (window.innerWidth > 1024 && smoother) {
+      smoother.scrollTo(section, true, "top top");
+    } else {
+      const target = document.querySelector(section);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
-
-    let links = document.querySelectorAll(".header ul a");
-    links.forEach((elem) => {
-      let element = elem as HTMLAnchorElement;
-      element.addEventListener("click", (e) => {
-        if (window.innerWidth > 1024) {
-          e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
-          if (section) {
-            smoother.scrollTo(section, true, "top top");
-          }
-        }
-      });
-    });
-    window.addEventListener("resize", () => {
-      ScrollSmoother.refresh(true);
-    });
-  }, []);
+  };
 
   const handlePhotoClick = (e: React.MouseEvent) => {
     if (window.innerWidth <= 1024) {
       e.preventDefault();
-      setIsPhotoActive(!isPhotoActive);
+      setIsPhotoActive((prev) => !prev);
     }
   };
 
   return (
     <>
-      <div className="header">
+      <header className="header">
         <div
           className={`navbar-brand-wrapper ${isPhotoActive ? "active" : ""}`}
           onClick={handlePhotoClick}
@@ -74,55 +122,117 @@ const Navbar = () => {
                 src="/images/profile.jpg"
                 alt="K. Subham Kumar Patra"
                 className="navbar-profile-img"
+                width={38}
+                height={38}
+                decoding="async"
               />
             </div>
             <span className="navbar-title-text">KSKP</span>
           </a>
         </div>
 
-        <ul>
-          <li>
-            <a data-href="#about" href="#about">
-              <HoverLinks text="ABOUT" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#whatido" href="#whatido">
-              <HoverLinks text="WHAT I DO" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#experience" href="#experience">
-              <HoverLinks text="EXPERIENCE" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#work" href="#work">
-              <HoverLinks text="WORK" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#achievements" href="#achievements">
-              <HoverLinks text="ACHIEVEMENTS" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#techstack" href="#techstack">
-              <HoverLinks text="TECH STACK" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#softskills" href="#softskills">
-              <HoverLinks text="SOFT SKILLS" />
-            </a>
-          </li>
-          <li>
-            <a data-href="#contact" href="#contact">
-              <HoverLinks text="CONTACT" />
-            </a>
-          </li>
+        <button
+          type="button"
+          className={`navbar-hamburger ${isMenuOpen ? "is-open" : ""}`}
+          onClick={() => setIsMenuOpen((prev) => !prev)}
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-nav-drawer"
+          data-cursor="disable"
+        >
+          {isMenuOpen ? <MdClose /> : <MdMenu />}
+        </button>
+
+        <ul className="navbar-desktop-links">
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <a
+                data-href={item.href}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+              >
+                <HoverLinks text={item.label} />
+              </a>
+            </li>
+          ))}
         </ul>
-      </div>
+      </header>
+
+      {/* Mobile / Tablet Navigation Drawer */}
+      <div
+        className={`mobile-nav-backdrop ${isMenuOpen ? "open" : ""}`}
+        onClick={() => setIsMenuOpen(false)}
+        aria-hidden={!isMenuOpen}
+      />
+      <nav
+        id="mobile-nav-drawer"
+        className={`mobile-nav-drawer ${isMenuOpen ? "open" : ""}`}
+        aria-label="Mobile Navigation"
+        aria-hidden={!isMenuOpen}
+      >
+        <ul className="mobile-nav-list">
+          {navItems.map((item, idx) => (
+            <li
+              key={item.href}
+              style={{ transitionDelay: isMenuOpen ? `${idx * 30}ms` : "0ms" }}
+            >
+              <a
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+                data-cursor="disable"
+              >
+                <span className="mobile-nav-num">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="mobile-nav-text">{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mobile-nav-footer">
+          <a
+            href="/K_Subham_Kumar_Patra_CV.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="mobile-nav-cv-btn"
+            onClick={() => setIsMenuOpen(false)}
+            data-cursor="disable"
+          >
+            <TbNotes />
+            <span>View CV / Resume</span>
+          </a>
+          <div className="mobile-nav-socials">
+            <a
+              href="https://github.com/Subham-0711"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              data-cursor="disable"
+            >
+              <FaGithub />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/k-subham-07-kumar-patra"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              data-cursor="disable"
+            >
+              <FaLinkedinIn />
+            </a>
+            <a
+              href="https://www.instagram.com/its._subham._07/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              data-cursor="disable"
+            >
+              <FaInstagram />
+            </a>
+          </div>
+        </div>
+      </nav>
 
       <div className="landing-circle1"></div>
       <div className="landing-circle2"></div>

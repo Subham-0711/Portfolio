@@ -1,7 +1,8 @@
 .whatIDO {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 40px;
   position: relative;
   opacity: 1;
   min-height: 100vh;
@@ -13,20 +14,25 @@
 }
 
 .what-box {
-  width: 50%;
+  width: 32%;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   position: relative;
-  z-index: 9;
+  z-index: 12;
+}
+
+.what-box:last-child {
+  width: 42%;
+  justify-content: flex-end;
 }
 
 .what-box h2 {
-  font-size: calc(3.5vw + 24px);
-  line-height: calc(3.5vw + 20px);
-  font-weight: 600;
-  margin-right: 8%;
-  margin-bottom: 0;
-  color: #f8fafc;
+  font-family: var(--fontDisplay);
+  font-size: clamp(40px, 4.2vw, 72px);
+  line-height: 1.02;
+  font-weight: 700;
+  margin: 0;
+  color: var(--textPrimary);
 }
 
 .hat-h2 {
@@ -53,16 +59,17 @@
   position: relative;
   padding: 18px 24px;
   box-sizing: border-box;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--cardSurface);
   backdrop-filter: blur(8px);
   cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease, padding 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease,
+    padding 0.3s ease;
   user-select: none;
 }
 
 .what-content-item:hover,
 .what-content-item.active {
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(11, 26, 54, 0.94);
 }
 
 /* Item Header */
@@ -74,25 +81,26 @@
 }
 
 .what-num {
-  font-size: 15px;
-  font-weight: 800;
-  color: #22d3ee;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accentColor);
   letter-spacing: 1px;
-  font-family: "Geist", sans-serif;
+  font-family: var(--fontDisplay);
+  font-style: italic;
 }
 
 .what-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
   margin: 0;
-  color: #f8fafc;
-  font-family: "Geist", sans-serif;
+  color: var(--textPrimary);
+  font-family: var(--fontSans);
   flex-grow: 1;
 }
 
 .what-content-item.active .what-title {
-  color: #22d3ee;
+  color: var(--accentBright);
 }
 
 /* Arrow Icon */
@@ -100,7 +108,7 @@
   position: relative;
   width: 22px;
   height: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(231, 207, 160, 0.35);
   border-radius: 4px;
   flex-shrink: 0;
   transition: border-color 0.3s ease;
@@ -112,8 +120,8 @@
   top: 38%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-45deg);
-  border-left: 1.5px solid #fff;
-  border-bottom: 1.5px solid #fff;
+  border-left: 1.5px solid var(--accentBright);
+  border-bottom: 1.5px solid var(--accentBright);
   transition: transform 0.4s ease;
   width: 7px;
   height: 7px;
@@ -125,7 +133,7 @@
 }
 
 .what-content-item.active .what-arrow {
-  border-color: #22d3ee;
+  border-color: var(--accentColor);
 }
 
 /* Expandable Content Area (CSS Grid Height Animation) */
@@ -133,7 +141,9 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, margin-top 0.3s ease;
+  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease,
+    margin-top 0.3s ease;
   overflow: hidden;
 }
 
@@ -152,29 +162,31 @@
 }
 
 .what-subtitle {
+  font-family: var(--fontDisplay);
+  font-style: italic;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   margin: 0;
-  font-size: 14px;
-  color: #a855f7;
+  font-size: 16px;
+  color: var(--accentColor);
 }
 
 .what-desc {
   font-size: 14px;
   line-height: 1.6;
-  font-weight: 300;
-  letter-spacing: 0.5px;
-  color: #cbd5e1;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  color: var(--textSecondary);
   margin: 0;
 }
 
 .what-skills-label {
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--textMuted);
   font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  font-family: "Geist", sans-serif;
+  font-family: var(--fontSans);
   margin: 6px 0 2px 0;
 }
 
@@ -188,13 +200,13 @@
   font-size: 12px;
   font-weight: 500;
   padding: 3px 10px;
-  background-color: rgba(34, 211, 238, 0.08);
-  border: 1px solid rgba(34, 211, 238, 0.25);
-  color: #e2e8f0;
+  background-color: rgba(231, 207, 160, 0.08);
+  border: 1px solid rgba(231, 207, 160, 0.28);
+  color: var(--textPrimary);
   border-radius: 20px;
 }
 
-/* Original Decorative Corner Brackets */
+/* Decorative Corner Brackets */
 .what-content-item::before,
 .what-corner::before,
 .what-content-item::after,
@@ -203,8 +215,8 @@
   width: 8px;
   height: 8px;
   position: absolute;
-  border: 2px solid #fff;
-  opacity: 0.6;
+  border: 2px solid var(--accentColor);
+  opacity: 0.65;
 }
 
 .what-content-item::before {
@@ -243,37 +255,59 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.2;
+  opacity: 0.22;
+}
+
+.what-border1 line,
+.what-border2 line {
+  stroke: var(--accentColor);
 }
 
 /* Responsive Media Queries */
 @media only screen and (max-width: 1024px) {
   .whatIDO {
     flex-direction: column;
+    justify-content: center;
+    gap: 0;
     min-height: auto;
     padding: 60px 0;
+    overflow-x: clip;
   }
-  .what-box {
+  .what-box,
+  .what-box:last-child {
     width: 100%;
-    margin-bottom: 30px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .what-box:last-child {
+    margin-bottom: 0;
   }
   .what-box h2 {
     margin-right: 0;
     text-align: center;
+    font-size: clamp(34px, 8.5vw, 54px);
+    line-height: 1.08;
   }
   .what-box-in {
-    max-width: 100%;
+    max-width: 680px;
+    display: flex !important;
   }
 }
 
 @media only screen and (max-width: 600px) {
+  .whatIDO {
+    padding: 48px 0;
+  }
   .what-title {
-    font-size: 15px;
+    font-size: clamp(13px, 3.6vw, 15px);
   }
   .what-num {
     font-size: 14px;
   }
   .what-content-item {
     padding: 14px 16px;
+  }
+  .what-item-header {
+    gap: 10px;
   }
 }

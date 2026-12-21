@@ -13,11 +13,12 @@
 }
 
 .softskills-section h2 {
-  font-size: 50px;
-  font-weight: 500;
+  font-size: 56px;
+  font-weight: 700;
   margin-top: 0;
   margin-bottom: 8px;
-  font-family: "Geist", sans-serif;
+  font-family: var(--fontDisplay);
+  color: var(--textPrimary);
 }
 
 .softskills-section h2 > span {
@@ -26,7 +27,7 @@
 
 .softskills-subtitle {
   font-size: 16px;
-  color: #94a3b8;
+  color: var(--textSecondary);
   font-style: italic;
   margin: 0 0 40px 0;
 }
@@ -36,8 +37,8 @@
   position: relative;
   width: 100%;
   height: 520px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--cardSurface);
+  border: 1px solid rgba(231, 207, 160, 0.18);
   border-radius: 20px;
   backdrop-filter: blur(12px);
   overflow: hidden;
@@ -53,16 +54,21 @@
   pointer-events: none;
 }
 
+.constellation-nodes-layer {
+  position: absolute;
+  inset: 0;
+}
+
 .constellation-line {
-  stroke: rgba(255, 255, 255, 0.12);
+  stroke: rgba(231, 207, 160, 0.14);
   stroke-width: 1;
   transition: stroke 0.3s ease, stroke-width 0.3s ease;
 }
 
 .constellation-line.active-line {
-  stroke: rgba(34, 211, 238, 0.6);
+  stroke: rgba(231, 207, 160, 0.72);
   stroke-width: 2;
-  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.4));
+  filter: drop-shadow(0 0 6px rgba(231, 207, 160, 0.45));
 }
 
 /* Nodes */
@@ -70,29 +76,30 @@
   position: absolute;
   transform: translate(-50%, -50%);
   transition: left 0.4s cubic-bezier(0.15, 0.85, 0.35, 1.2),
-              top 0.4s cubic-bezier(0.15, 0.85, 0.35, 1.2),
-              transform 0.3s ease,
-              border-color 0.3s ease;
+    top 0.4s cubic-bezier(0.15, 0.85, 0.35, 1.2),
+    transform 0.3s ease,
+    border-color 0.3s ease;
   cursor: pointer;
   user-select: none;
   z-index: 5;
 }
 
 .central-node {
-  background: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);
-  color: #0f172a;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 2px;
-  padding: 14px 22px;
+  background: linear-gradient(135deg, #f3dfb8 0%, #c6a972 100%);
+  color: #071327;
+  font-family: var(--fontDisplay);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 3px;
+  padding: 13px 24px;
   border-radius: 30px;
-  box-shadow: 0 0 25px rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 28px rgba(231, 207, 160, 0.45);
   z-index: 10;
 }
 
 .skill-node {
-  background: rgba(30, 41, 59, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(11, 26, 54, 0.88);
+  border: 1px solid rgba(231, 207, 160, 0.22);
   padding: 8px 14px;
   border-radius: 20px;
   display: flex;
@@ -104,7 +111,7 @@
 .skill-node .node-text {
   font-size: 13px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--textPrimary);
   white-space: nowrap;
 }
 
@@ -112,14 +119,14 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #22d3ee;
+  background: var(--accentColor);
 }
 
 .skill-node.hovered {
-  border-color: #22d3ee;
-  background: rgba(34, 211, 238, 0.2);
-  transform: translate(-50%, -50%) scale(1.15);
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+  border-color: var(--accentBright);
+  background: rgba(231, 207, 160, 0.2);
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 0 20px rgba(231, 207, 160, 0.35);
   z-index: 12;
 }
 
@@ -128,8 +135,8 @@
 }
 
 .skill-node.connected {
-  border-color: rgba(168, 85, 247, 0.5);
-  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(231, 207, 160, 0.55);
+  background: rgba(231, 207, 160, 0.14);
 }
 
 /* Detail Card overlay */
@@ -137,13 +144,13 @@
   position: absolute;
   bottom: 20px;
   right: 20px;
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(34, 211, 238, 0.4);
+  background: rgba(7, 19, 39, 0.96);
+  border: 1px solid rgba(231, 207, 160, 0.45);
   border-radius: 12px;
   padding: 16px 20px;
   max-width: 320px;
   backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 10px 30px rgba(4, 12, 27, 0.7);
   z-index: 20;
   animation: fadeInCard 0.3s ease forwards;
 }
@@ -163,37 +170,91 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #a855f7;
+  color: var(--accentColor);
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .skill-detail-card h4 {
-  font-size: 16px;
+  font-family: var(--fontDisplay);
+  font-size: 20px;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--textPrimary);
   margin: 0 0 6px 0;
 }
 
 .skill-detail-card p {
   font-size: 13px;
   line-height: 1.5;
-  color: #cbd5e1;
+  color: var(--textSecondary);
   margin: 0;
   font-style: italic;
 }
 
-@media only screen and (max-width: 768px) {
+@media only screen and (max-width: 1024px) {
+  .softskills-section {
+    padding: 56px 0;
+  }
+  .softskills-container {
+    width: 100%;
+  }
   .softskills-section h2 {
-    font-size: 38px;
+    font-size: clamp(34px, 8.5vw, 46px);
+    text-align: center;
+  }
+  .softskills-subtitle {
+    font-size: clamp(14px, 3.8vw, 16px);
+    text-align: center;
+    margin-bottom: 24px;
   }
   .constellation-area {
-    height: 480px;
+    height: auto;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    touch-action: pan-y;
+  }
+  .constellation-lines {
+    display: none;
+  }
+  .central-node {
+    position: static;
+    transform: none;
+    align-self: center;
+    font-size: 15px;
+    padding: 10px 22px;
+  }
+  .constellation-nodes-layer {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .skill-node {
+    position: static;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
+    justify-content: space-between;
+    padding: 10px 12px;
+    min-height: 42px;
+    box-sizing: border-box;
+  }
+  .skill-node.hovered {
+    transform: none;
+  }
+  .skill-node .node-text {
+    white-space: normal;
+    font-size: 12.5px;
+    line-height: 1.25;
   }
   .skill-detail-card {
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
+    position: static;
     max-width: none;
+    margin-top: 4px;
   }
 }
